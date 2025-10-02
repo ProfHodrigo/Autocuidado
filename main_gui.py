@@ -418,5 +418,55 @@ Para mais informações, entre em contato com o desenvolvedor.
             padx=20
         ).pack(pady=20)
 
+    def export_data(self):
+        """Exporta dados para Excel"""
+        try:
+            from tkinter import filedialog
+            from export_utils import DataExporter
+
+            file_path = filedialog.asksaveasfilename(
+                defaultextension=".xlsx",
+                filetypes=[
+                    ("Arquivo Excel", "*.xlsx"),
+                    ("Arquivo CSV", "*.csv"),
+                    ("Todos os arquivos", "*.*")
+                ],
+                title="Salvar dados de saúde como"
+            )
+
+            if not file_path:
+                return
+
+            self.status_label.config(text="Exportando dados...")
+            self.root.update()
+
+            exporter = DataExporter(self.db)
+            success = exporter.export_to_excel(file_path)
+
+            if success:
+                self.status_label.config(text="Dados exportados com sucesso!")
+                messagebox.showinfo(
+                    "Exportação Concluída",
+                    f"Dados exportados com sucesso para:\n{file_path}\n\n"
+                    "O arquivo contém:\n"
+                    "• Monitoramento de peso\n"
+                    "• Medicamentos cadastrados\n"
+                    "• Histórico de medicamentos\n"
+                    "• Resumo estatístico"
+                )
+            else:
+                self.status_label.config(text="Erro na exportação")
+                messagebox.showerror("Erro", "Não foi possível exportar os dados.")
+
+        except ImportError as e:
+            messagebox.showerror(
+                "Erro de Dependência",
+                f"Bibliotecas necessárias não encontradas:\n{str(e)}\n\n"
+                "Instale com: pip install pandas openpyxl"
+            )
+        except Exception as e:
+            self.status_label.config(text=f"Erro na exportação: {str(e)}")
+            messagebox.showerror("Erro", f"Erro ao exportar dados: {str(e)}")
+
 if __name__ == "__main__":
     app = MainApplication()

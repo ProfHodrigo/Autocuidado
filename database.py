@@ -88,6 +88,43 @@ class DatabaseManager:
         
         conn.commit()
         conn.close()
+
+    def get_all_weight_entries(self) -> List[WeightEntry]:
+        """Recupera TODAS as entradas de peso (sem limite)"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        cursor.execute('''
+            SELECT id, date, weight, notes FROM weight_entries 
+            ORDER BY date DESC
+        ''')
+        rows = cursor.fetchall()
+        conn.close()
+
+        return [WeightEntry(id=row[0], date=row[1], weight=row[2], notes=row[3])
+                for row in rows]
+
+    def get_all_medication_logs(self, date_from: str = None) -> List[MedicationLog]:
+        """Recupera logs de medicamentos (sem limite ou com data inicial)"""
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.cursor()
+
+        query = 'SELECT id, medication_id, date_time, taken, notes FROM medication_logs'
+        params = []
+
+        if date_from:
+            query += ' WHERE date_time >= ?'
+            params.append(date_from)
+
+        query += ' ORDER BY date_time DESC'
+
+        cursor.execute(query, params)
+        rows = cursor.fetchall()
+        conn.close()
+
+        return [MedicationLog(id=row[0], medication_id=row[1],
+                              date_time=row[2], taken=bool(row[3]), notes=row[4])
+                for row in rows]
     
     # Métodos para Weight Entries
     def add_weight_entry(self, weight: float, date: str = None, notes: str = None) -> int:
